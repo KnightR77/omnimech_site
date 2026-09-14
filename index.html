@@ -549,7 +549,7 @@
     }
     @media(max-width:700px){
       .nav{grid-template-columns:auto 1fr;padding-block:12px 10px;gap:13px 12px}
-      .nav-actions{grid-column:2;justify-self:end;gap:9px}
+      .nav-actions{grid-column:2;justify-self:end;justify-content:flex-end;flex-wrap:wrap;gap:9px}
       .nav-actions>a{display:inline-flex}
       .theme-toggle{display:grid;width:32px;height:32px}
       .nav>.wordmark{font-size:clamp(19px,5.5vw,24px)}
@@ -621,9 +621,17 @@
     body.bright .dataset-button{background:#12a0b9;color:#fff}
     body.bright .dataset-button:hover{background:#0b899f}
     .omnieda-link{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid #a5b4fc77;background:#a5b4fc18;color:#cdd4ff;font:800 15px "Courier New",monospace;letter-spacing:.08em;text-transform:uppercase;transition:color .18s ease,background .18s ease,border-color .18s ease}
-    .omnieda-link:hover{color:#fff;background:#a5b4fc30;border-color:#a5b4fcbb}
+    .omnieda-link:hover{color:#17132f;background:#a5b4fc;border-color:#a5b4fc}
     body.bright .omnieda-link{color:#4f46a8;background:#eeefff;border-color:#818cf888}
-    body.bright .omnieda-link:hover{color:#312e81;background:#e0e3ff;border-color:#6366f1}
+    body.bright .omnieda-link:hover{color:#fff;background:#4f46a8;border-color:#4f46a8}
+    .omnicad-link{color:#8ef3ff;background:#3ee8ff14;border-color:#3ee8ff88}
+    .omnicad-link:hover{color:#03131d;background:#3ee8ff;border-color:#3ee8ff}
+    body.bright .omnicad-link{color:#087f96;background:#dff7f9;border-color:#12a0b999}
+    body.bright .omnicad-link:hover{color:#fff;background:#087f96;border-color:#087f96}
+    .arxiv-link{position:relative;padding-bottom:4px;transition:color .18s ease}
+    .arxiv-link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--acid);transform:scaleX(0);transform-origin:right;transition:transform .22s ease}
+    .arxiv-link:hover,.arxiv-link:focus-visible{color:var(--acid)}
+    .arxiv-link:hover::after,.arxiv-link:focus-visible::after{transform:scaleX(1);transform-origin:left}
     @media(max-width:900px){.citegrid{grid-template-columns:1fr;gap:38px}}
   </style>
   <style>
@@ -633,7 +641,7 @@
   </style>
 </head>
 <body>
-  <nav class="nav shell"><a class="wordmark" href="#top">OmniMech</a><div class="navlinks"><a href="#showcase">3D Showcase</a><a href="#benchmark">Benchmark</a><a href="#tasks">Tasks</a><a href="#zeroshot-results">Zeroshot Results</a><a href="#agentic-results">Agentic Results</a><a href="#citation">Citation</a></div><div class="nav-actions"><a class="omnieda-link" href="https://www.omnieda.com/">OmniEDA ↗</a><button class="theme-toggle" type="button" aria-label="Switch to bright theme" aria-pressed="false"><span>Bright</span></button><a href="https://arxiv.org/abs/2608.05539">arXiv<span class="arxiv-id">:2608.05539</span> ↗</a></div></nav>
+  <nav class="nav shell"><a class="wordmark" href="#top">OmniMech</a><div class="navlinks"><a href="#showcase">3D Showcase</a><a href="#benchmark">Benchmark</a><a href="#tasks">Tasks</a><a href="#zeroshot-results">Zeroshot Results</a><a href="#agentic-results">Agentic Results</a><a href="#citation">Citation</a></div><div class="nav-actions"><a class="omnieda-link omnicad-link" href="https://www.omnieda.com/omnicad/">OmniCAD ↗</a><a class="omnieda-link" href="https://www.omnieda.com/">OmniEDA ↗</a><button class="theme-toggle" type="button" aria-label="Switch to bright theme" aria-pressed="false"><span>Bright</span></button><a class="arxiv-link" href="https://arxiv.org/abs/2608.05539">arXiv<span class="arxiv-id">:2608.05539</span> ↗</a></div></nav>
   <main>
     <section class="hero shell" id="top"><div><h1>OmniMech</h1><h2>All-in-one Multimodal Mechanical Benchmark for 3D Reconstruction</h2><div class="actions"><a class="button" href="https://arxiv.org/pdf/2608.05539v1" download="omnimech-paper.pdf">Download paper ↓</a><a class="button dataset-button" href="./res/omnimech_samples.zip" download>Dataset Samples ↓</a><a class="button dataset-button" href="./res/omnimech_code.zip" download>Code ↓</a></div></div><div class="heroart"><img src="./public/media/overview.png" alt="Mechanical parts and reconstruction examples from OmniMech"><div class="badge b1">251K<small>paired models</small></div><div class="badge b2">28<small>views / model</small></div></div></section>
     <!-- <section class="statsband"><div class="shell stats"><div class="stat"><strong>251K</strong><span>drawing and<br>model pairs</span></div><div class="stat"><strong>15.62</strong><span>annotations<br>per drawing</span></div><div class="stat"><strong>28</strong><span>renders<br>per model</span></div><div class="stat"><strong>4</strong><span>evaluation<br>tasks</span></div></div></section> -->
