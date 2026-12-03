@@ -350,82 +350,33 @@
   </style>
   <style>
     /* Paginated drawing-to-3D qualitative viewer. */
-    .case-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:stretch;margin-bottom:18px}
-    .drawing-panel{position:relative;height:330px;overflow:hidden;border:1px solid #31576a;background:#071723;cursor:zoom-in}
-    .drawing-panel img{width:100%;height:100%;object-fit:contain;transform:scale(1);transform-origin:var(--zoom-x,50%) var(--zoom-y,50%);transition:transform .18s ease;will-change:transform}
+    .showcase-browser{--case-columns:7;--case-line:#244455;--drawing-ratio:1.413}
+    .case-model-grid{display:grid;grid-template-columns:repeat(var(--case-columns),minmax(0,1fr));gap:1px}
+    .case-model-grid>*{min-width:0;box-shadow:0 0 0 1px var(--case-line)}
+    .drawing-panel{grid-column:span 3;grid-row:span 3;position:relative;min-height:0;overflow:hidden;background:#071723;cursor:zoom-in}
+    .drawing-panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1);transform-origin:var(--zoom-x,50%) var(--zoom-y,50%);transition:transform .18s ease;will-change:transform}
     .drawing-panel:hover img{transform:scale(2.15)}
     .drawing-fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#6f95a6;font:700 11px/1.8 "Courier New",monospace;letter-spacing:.08em;text-transform:uppercase;padding:24px}
     .drawing-fallback.show{display:grid}
-    .case-pager{min-width:132px;border:1px solid #31576a;background:#071723;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
-    .case-pager strong{color:var(--blue);font-size:24px}.case-pager small{color:var(--muted);font:700 9px monospace;text-transform:uppercase;letter-spacing:.1em}
-    .pager-controls{display:flex;align-items:center;gap:7px}.pager-controls button{width:34px;height:34px;border:1px solid #31576a;background:#0b2230;color:var(--ink);font:700 16px monospace;cursor:pointer}.pager-controls button:hover{border-color:var(--blue);color:var(--blue)}
-    .case-model-grid{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:1px;background:#244455;border:1px solid #244455;overflow-x:auto}
-    .case-model-grid .model-card{min-width:170px}.case-model-grid .model-label{position:absolute;z-index:2;left:8px;top:8px;width:auto;height:auto;padding:5px 7px;border:1px solid #31576a;background:#071723dd;color:#91bacc;font-size:9px}.case-model-grid .model-card.gt .model-label{color:var(--blue)}
-    .case-model-grid .three-viewer,.case-model-grid .model-card:not(:has(.model-label)) .three-viewer{height:142px}
+    .case-pager{display:flex;align-items:center;gap:8px;width:calc((100% - 6px) * 3 / 7 + 2px);min-height:48px;margin-bottom:9px;padding:7px 9px;border:1px solid #31576a;background:#071723}
+    .case-pager strong{color:var(--blue);font-size:16px}.case-pager small{color:var(--muted);font:700 8px monospace;text-transform:uppercase;letter-spacing:.1em}
+    .pager-controls{display:flex;align-items:center;gap:5px;margin-left:auto}.pager-controls button{width:28px;height:26px;border:1px solid #31576a;background:#0b2230;color:var(--ink);font:700 16px monospace;cursor:pointer}.pager-controls button:hover{border-color:var(--blue);color:var(--blue)}
+    .case-model-grid .model-card{min-width:0;aspect-ratio:5/4}
+    .case-model-grid .model-label{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);width:auto;height:auto;padding:5px 7px;border:1px solid #31576a;color:#91bacc;font-size:9px}
+    .case-model-grid .model-card.gt .model-label{color:var(--blue)}
+    .case-model-grid .three-viewer{width:100%;height:100%}
+    body.bright .showcase-browser{--case-line:#93b9c0}
     body.bright .drawing-panel,body.bright .case-pager{background:#fff;border-color:#93b9c0}
     body.bright .drawing-fallback{color:#688791}
     body.bright .pager-controls button{background:#f3f9f8;border-color:#93b9c0;color:#173f4b}
-    body.bright .case-model-grid{background:#93b9c0;border-color:#93b9c0}
-    body.bright .case-model-grid .model-label{background:#fffffff0;border-color:#93b9c0;color:#315d69}
-    @media(max-width:700px){.case-toolbar{grid-template-columns:1fr}.drawing-panel{height:240px}.case-pager{min-height:82px;flex-direction:row}.case-model-grid{grid-template-columns:repeat(5,190px)}}
-  </style>
-  <style>
-    /* Drawing left; square 3 x 5 reconstruction matrix right. */
-    .showcase-browser{display:grid;grid-template-columns:minmax(230px,30%) minmax(0,1fr);gap:18px;align-items:stretch}
-    .case-toolbar{display:flex;flex-direction:column;gap:1px;margin:0;min-width:0}
-    .drawing-panel{height:auto;flex:1;min-height:0}
-    .case-pager{min-width:0;min-height:78px;align-items:flex-start;padding:13px 15px;gap:7px;position:relative}
-    .case-pager strong{font-size:18px}.case-pager small{font-size:8px}
-    .pager-controls{position:absolute;left:15px;bottom:12px;gap:5px}.pager-controls button{width:28px;height:26px}
-    .case-model-grid{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;align-self:start}
-    .case-model-grid .model-card{min-width:0;aspect-ratio:1/1}
-    .case-model-grid .three-viewer,.case-model-grid .model-card:not(:has(.model-label)) .three-viewer{width:100%;height:100%;aspect-ratio:1/1}
-    @media(max-width:900px){.showcase-browser{grid-template-columns:1fr}.case-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:1px}.drawing-panel{height:300px}.case-pager{min-height:0}.case-model-grid{overflow-x:auto;grid-template-columns:repeat(5,190px)}.case-model-grid .model-card{min-width:190px}}
-    @media(max-width:560px){.case-toolbar{grid-template-columns:1fr}.drawing-panel{height:260px}.case-pager{min-height:76px}}
-  </style>
-  <style>
-    .case-toolbar{justify-content:flex-start}
-    .drawing-panel{flex:none;width:100%;height:auto;min-height:0;aspect-ratio:3/2}
-    .case-pager{min-height:64px;flex-direction:row;align-items:center;justify-content:flex-start;padding:10px 12px;gap:8px}
-    .case-pager strong{font-size:16px}
-    .pager-controls{position:static;margin-left:auto}
-    @media(max-width:900px){.case-toolbar{display:flex}.drawing-panel{height:auto;aspect-ratio:3/2}.case-pager{min-height:64px}}
-    @media(max-width:560px){.drawing-panel{height:auto}}
-  </style>
-  <style>
-    .sidebar-model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#244455;border:1px solid #244455}
-    .sidebar-model-grid .model-card{min-width:0;aspect-ratio:1/1}
-    .sidebar-model-grid .three-viewer,.sidebar-model-grid .model-card:not(:has(.model-label)) .three-viewer{width:100%;height:100%;aspect-ratio:1/1}
-    .sidebar-model-grid .model-label{position:absolute;z-index:2;left:6px;top:6px;width:auto;height:auto;padding:4px 6px;border:1px solid #31576a;background:#071723dd;color:#91bacc;font-size:8px}
-    .sidebar-model-grid .model-card.gt .model-label{color:var(--blue)}
-    .case-model-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-    body.bright .sidebar-model-grid{background:#93b9c0;border-color:#93b9c0}
-    body.bright .sidebar-model-grid .model-label{background:#fffffff0;border-color:#93b9c0;color:#315d69}
-    @media(max-width:900px){.case-model-grid{grid-template-columns:repeat(4,190px)}}
-  </style>
-  <style>
-    /* 3 units on the left and 4 on the right keep every square cell identical. */
-    .showcase-browser{grid-template-columns:minmax(0,3fr) minmax(0,4fr)}
-    @media(max-width:900px){.showcase-browser{grid-template-columns:1fr}}
-  </style>
-  <style>
-    /* One continuous 7-column table with a 3 x 2 drawing cutout. */
-    .showcase-browser{gap:1px;padding:1px;background:#244455;border:0;align-items:start}
-    .case-toolbar{position:relative;gap:1px;background:#244455}
-    .drawing-panel{order:1;border:0;aspect-ratio:3/2}
-    .case-pager{position:absolute;z-index:4;left:10px;right:10px;top:10px;width:auto;min-height:46px;border:1px solid #31576a;background:#071723e8;backdrop-filter:blur(10px);padding:7px 9px}
-    .sidebar-model-grid{order:2;border:0}
-    .case-model-grid{border:0}
-    body.bright .showcase-browser,body.bright .case-toolbar{background:#93b9c0}
-    body.bright .case-pager{background:#fffffff0}
-    @media(max-width:900px){.showcase-browser{gap:12px;padding:0;background:transparent}.case-toolbar{background:transparent}.case-model-grid,.sidebar-model-grid{border:1px solid #244455}body.bright .showcase-browser,body.bright .case-toolbar{background:transparent}body.bright .case-model-grid,body.bright .sidebar-model-grid{border-color:#93b9c0}}
-  </style>
-  <style>
-    /* Pagination sits outside the table without changing its geometry. */
-    .showcase-browser{margin-top:58px}
-    .case-pager{top:-57px;left:0;right:0;min-height:48px;background:#071723;border-color:#31576a;backdrop-filter:none}
-    body.bright .case-pager{background:#fff}
-    @media(max-width:900px){.showcase-browser{margin-top:58px}.case-pager{top:-57px}}
+    body.bright .case-model-grid .model-label{border-color:#93b9c0;color:#315d69}
+    @media(max-width:900px){
+      .showcase-browser{--case-columns:4}
+      .case-pager{width:100%}
+      .drawing-panel{grid-column:1/-1;grid-row:auto;aspect-ratio:var(--drawing-ratio)}
+      .case-model-grid .model-card{aspect-ratio:1}
+    }
+    @media(max-width:560px){.showcase-browser{--case-columns:2}}
   </style>
   <style>
     /* Current Figure 1: 7,000 x 2,500 (2.8:1). */
@@ -516,8 +467,8 @@
   </style>
   <style>
     /* Keep model names above the shared fixed WebGL canvas (z-index 12). */
-    .case-model-grid .model-label,.sidebar-model-grid .model-label{z-index:30;background:#071723f2;pointer-events:none;box-shadow:0 1px 8px #0005}
-    body.bright .case-model-grid .model-label,body.bright .sidebar-model-grid .model-label{background:#fffffff5;box-shadow:0 1px 8px #31576a26}
+    .case-model-grid .model-label{z-index:30;background:#071723f2;pointer-events:none;box-shadow:0 1px 8px #0005}
+    body.bright .case-model-grid .model-label{background:#fffffff5;box-shadow:0 1px 8px #31576a26}
   </style>
   <style>
     /* Engineering drawings adapt to the active theme without affecting zoom. */
@@ -663,17 +614,15 @@
       <div class="shell">
         <div class="kicker light">Tested Upon State-of-the-Art LLMs</div>
         <div class="showcase-head"><h2>Qualititive Results</h2><p class="copy">Hover the input drawing to inspect details. Drag models to orbit and scroll to zoom.</p></div>
-        <div class="showcase-browser"><div class="case-toolbar">
+        <div class="showcase-browser">
           <aside class="case-pager" aria-label="Test case pagination"><small>Test case</small><strong><span id="case-current">01</span> / <span id="case-total">05</span></strong><div class="pager-controls"><button id="case-prev" type="button" aria-label="Previous test case">←</button><button id="case-next" type="button" aria-label="Next test case">→</button></div></aside>
+        <div class="case-model-grid" role="group" aria-label="Input drawing and interactive reconstruction results">
           <div class="drawing-panel" id="case-drawing"><img alt="Input engineering drawing for test case 1"><div class="drawing-fallback">Add input drawing<br>drawings/case-01.png</div></div>
-          <div class="sidebar-model-grid" aria-label="Ground truth and first two reconstruction results">
-            <article class="model-card"><div class="model-label">LLaMA4 Maverick</div><div class="three-viewer" data-slot="8"></div></article>
-            <article class="model-card"><div class="model-label">Ministral 14B 2512</div><div class="three-viewer" data-slot="9"></div></article>
-            <article class="model-card"><div class="model-label">Hunyuan 3D 2</div><div class="three-viewer" data-slot="10"></div></article>
-          </div>
-        </div>
-        <div class="case-model-grid" aria-label="Twelve interactive reconstruction results">
           <article class="model-card gt"><div class="model-label">Ground Truth</div><div class="three-viewer" data-slot="0" data-src="./models/case-01-gt.glb"></div></article>
+          <article class="model-card"><div class="model-label">GPT 6.2 Astra</div><div class="three-viewer" data-slot="15"></div></article>
+          <article class="model-card"><div class="model-label">Claude Fable 5.2</div><div class="three-viewer" data-slot="16"></div></article>
+          <article class="model-card"><div class="model-label">Gemini 4 Neon</div><div class="three-viewer" data-slot="17"></div></article>
+          <article class="model-card"><div class="model-label">Qwen4 Max</div><div class="three-viewer" data-slot="18"></div></article>
           <article class="model-card"><div class="model-label">GPT 5.5</div><div class="three-viewer" data-slot="1" data-src="./models/case-01-m1.glb"></div></article>
           <article class="model-card"><div class="model-label">GPT 5.4 Mini</div><div class="three-viewer" data-slot="2" data-src="./models/case-01-m2.glb"></div></article>
           <article class="model-card"><div class="model-label">Claude Opus 4.8</div><div class="three-viewer" data-slot="3" data-src="./models/case-01-m3.glb"></div></article>
@@ -681,6 +630,9 @@
           <article class="model-card"><div class="model-label">Gemini 3.5 Flash</div><div class="three-viewer" data-slot="5"></div></article>
           <article class="model-card"><div class="model-label">Qwen 3.7 Plus</div><div class="three-viewer" data-slot="6"></div></article>
           <article class="model-card"><div class="model-label">Qwen 3.5 9B</div><div class="three-viewer" data-slot="7"></div></article>
+          <article class="model-card"><div class="model-label">LLaMA4 Maverick</div><div class="three-viewer" data-slot="8"></div></article>
+          <article class="model-card"><div class="model-label">Ministral 14B 2512</div><div class="three-viewer" data-slot="9"></div></article>
+          <article class="model-card"><div class="model-label">Hunyuan 3D 2</div><div class="three-viewer" data-slot="10"></div></article>
           <article class="model-card"><div class="model-label">InstantMesh</div><div class="three-viewer" data-slot="11"></div></article>
           <article class="model-card"><div class="model-label">SAM 3D</div><div class="three-viewer" data-slot="12"></div></article>
           <article class="model-card"><div class="model-label">TRELLIS</div><div class="three-viewer" data-slot="13"></div></article>
@@ -739,6 +691,13 @@
         ['Ministral 14B 2512','2D Drawing','13.9','.29','.52','.44','49910','23.2','391620','102.5','17.2','.4','3351','1977','14.7'],['Ministral 14B 2512','Draw. + 8 renders','5.87','.31','.46','.45','19298','77.2','123961','191.0','25.7','.6','15169','2028','15.1'],['Ministral 14B 2512','Draw. + 20 renders','7.95','.35','.48','.52','45539','104.7','818068','287.0','28.2','.4','15166','1923','14.9'],
         ['HY3D-2','Image-to-3D','18.4','.10','.07','.15','144070','76.2','1233644','109.4','56.3','100','—','—','—'],['InstantMesh','Image-to-3D','34.1','.04','.05','.06','326796','200.5','42453471','5515.5','110.9','100','—','—','—'],['SAM 3D','Image-to-3D','15.0','.18','.15','.26','206808','130.1','2426019','218.3','34.5','100','—','—','—'],['TRELLIS','Image-to-3D','20.4','.10','.10','.15','201123','115.4','10019880','317.9','10.2','100','—','—','—'],['Cad Coder','Image-to-CAD','16.3','.14','.20','.21','107364','171.8','2275856','1395.1','126.8','28.9','—','—','—']
       ];
+      const first200Rows = [
+        ['Claude Fable 5.2', '2D Drawing', 2.230582580725048, 0.9156552763819095, 0.9548648696416683, 0.9154519818159402, 5785.247569065807, 1.7890384725224175, 28703.068455877015, 2.904571116719297, 34.90413390149886, 99.500, 5188.485, 3321.875, 10.135],
+        ['Gemini 4 Neon', '2D Drawing', 1.7057256613930536, 0.9202156069364162, 0.9582721793516326, 0.920279224476862, 1086.1847417402307, 0.7084323014878855, 4491.450333897385, 0.9638052212528182, 207.12251775649608, 86.500, 2204.718592964824, 23793.331658291456, 12.659459459459459],
+        ['GPT 6.2 Astra', '2D Drawing', 2.2353081485722686, 0.9213281407035177, 0.959237444538458, 0.9210273974468729, 2517.460783473621, 0.8804994291745754, 8775.18878541905, 0.8438593221415481, 24.635535526000893, 99.500, 4454.77, 1172.015, 10.365],
+        ['Qwen4 Max', '2D Drawing', 4.6253865243750662, 0.8140094736842105, 0.8645629704171931, 0.8111910675853334, 23922.085974129302, 5.609517586075267, 176566.85524311842, 13.120886347612084, 41.65077743249829, 95.00, 3956.995, 3675.01, 10.557788944723619]
+      ];
+      zeroRows.push(...first200Rows);
       const agentRows = [
         ['GPT 5.5','Adaptive renders','3.44','.60','.81','.75','24298','9.0','616315','37.68','288.0','94.40','15879','15842','9.8','99.80','2.75'],['GPT 5.5','Fixed 8 renders','2.92','.63','.82','.77','22496','8.4','203721','15.91','217.6','92.37','29821','12850','9.8','99.80','2.31'],
         ['GPT 5.4 Mini','Adaptive renders','6.60','.39','.61','.55','49616','20.7','2869741','131.81','48.5','80.77','43936','8203','9.8','43.00','7.73'],['GPT 5.4 Mini','Fixed 8 renders','7.63','.40','.62','.56','64983','21.3','2479906','95.74','76.1','77.07','115308','7998','9.9','40.40','7.83'],
@@ -750,6 +709,12 @@
         ['LLaMA4 Maverick','Adaptive renders','—','—','—','—','—','—','—','—','49.5','0.00','74407','6065','8.1','0.00','10.00'],['LLaMA4 Maverick','Fixed 8 renders','—','—','—','—','—','—','—','—','49.0','0.00','73697','5837','8.1','0.00','10.00'],
         ['Ministral 14B 2512','Adaptive renders','—','—','—','—','—','—','—','—','100.9','.02','76805','13966','14.9','0.00','9.85'],['Ministral 14B 2512','Fixed 8 renders','3.76','.06','.22','.10','626','8.1','21505','177.80','107.0','.02','76440','13952','15.5','0.00','9.98']
       ];
+      const zeroShotDecimalPlaces = [
+        0, 0,          // Model and input are text.
+        2, 2, 2, 2,    // CD, SIoU, VIoU, F-score
+        0, 1, 0, 1,    // Surface and volume errors, absolute and percent
+        1, 1, 0, 0, 1 // Time, pass rate, input tokens, output tokens, CAD ops
+      ];
       const cells = (rows, ranks = new Map()) => rows.map((row, index) => {
         const startsModel = index === 0 || rows[index - 1][0] !== row[0];
         let modelCell = '';
@@ -760,15 +725,43 @@
           const badge = rank ? `<span class="model-rank rank-${rank}">${rank === 1 ? '1st' : rank === 2 ? '2nd' : '3rd'}</span>` : '';
           modelCell = `<td class="model-name" rowspan="${span}">${row[0]}${badge}</td>`;
         }
-        const values = row.slice(1).map((value, valueIndex) => `<td${valueIndex === 0 ? ' class="variant"' : ''}>${value}</td>`).join('');
+        const values = row.slice(1).map((value, valueIndex) => {
+          if (valueIndex === 0) {
+            if (first200Rows.includes(row)) return `<td class="variant" aria-describedby="zeroshot-sample-note">${value}<sup aria-hidden="true">†</sup></td>`;
+            return `<td class="variant">${value}</td>`;
+          }
+          if (typeof value !== 'number') return `<td>${value}</td>`;
+          const column = valueIndex + 1;
+          const rounded = value.toFixed(zeroShotDecimalPlaces[column]);
+          const display = column >= 3 && column <= 5 ? rounded.replace(/^0\./, '.') : rounded;
+          return `<td title="${value}">${display}</td>`;
+        }).join('');
         return `<tr>${modelCell}${values}</tr>`;
       }).join('');
       const people = document.querySelector('.people');
-      people.insertAdjacentHTML('beforebegin', `<section class="section shell quant-section" id="zeroshot-results"><div class="quant-head"><div><div class="kicker">Quantitative results</div><h2>Zero-shot Results</h2><div class="quant-meta">Sample N = 5,000</div></div><p class="copy">Representative best-performing visual input setting for each model. Lower is better for CD and dimensional error; higher is better for overlap, F-score, and pass rate.</p></div><div class="quant-wrap"><table class="quant-table"><thead><tr><th>Model</th><th>Input</th><th>CD ↓</th><th>SIoU ↑</th><th>VIoU ↑</th><th>F-score ↑</th><th>Surface err. % ↓</th><th>Volume err. % ↓</th><th>Pass % ↑</th></tr></thead><tbody>${cells(zeroRows)}</tbody></table></div></section><section class="section shell quant-section band" id="agentic-results"><div class="quant-head"><div><div class="kicker">Quantitative results</div><h2>Agentic Results</h2><div class="quant-meta">Sample N = 2,000</div></div><p class="copy">Iterative CAD generation with adaptive or fixed rendering feedback. Agentic refinement primarily improves reliability; geometric gains remain model-dependent.</p></div><div class="quant-wrap"><table class="quant-table"><thead><tr><th>Model</th><th>Feedback</th><th>CD ↓</th><th>SIoU ↑</th><th>VIoU ↑</th><th>F-score ↑</th><th>Surface err. % ↓</th><th>Volume err. % ↓</th><th>Pass % ↑</th><th>Self-stop % ↑</th><th>Avg. iter. ↓</th></tr></thead><tbody>${cells(agentRows)}</tbody></table></div></section>`);
+      people.insertAdjacentHTML('beforebegin', `
+        <section class="section shell quant-section" id="zeroshot-results">
+          <div class="quant-head">
+            <div><div class="kicker">Quantitative results</div><h2>Zero-shot Results</h2><div class="quant-meta">Sample N = 5,000 unless marked</div></div>
+            <p class="copy">Lower is better for CD and dimensional error; higher is better for overlap, F-score, and pass rate.<br><span id="zeroshot-sample-note">† Evaluated on the first 200 samples. SIoU uses the mean surface precision field for these rows.</span></p>
+          </div>
+          <div class="quant-wrap">
+            <table class="quant-table"><thead><tr></tr></thead><tbody>${cells(zeroRows)}</tbody></table>
+          </div>
+        </section>
+        <section class="section shell quant-section band" id="agentic-results">
+          <div class="quant-head">
+            <div><div class="kicker">Quantitative results</div><h2>Agentic Results</h2><div class="quant-meta">Sample N = 2,000</div></div>
+            <p class="copy">Iterative CAD generation with adaptive or fixed rendering feedback. Agentic refinement primarily improves reliability; geometric gains remain model-dependent.</p>
+          </div>
+          <div class="quant-wrap">
+            <table class="quant-table"><thead><tr></tr></thead><tbody>${cells(agentRows)}</tbody></table>
+          </div>
+        </section>`);
       const setHeaders = (selector, labels) => { document.querySelector(selector).innerHTML = labels.map(label => `<th>${label}</th>`).join(''); };
       setHeaders('#zeroshot-results thead tr',['Model','Input','CD ↓','SIoU ↑','VIoU ↑','F-score ↑','Surf. err. mm² ↓','Surf. err. % ↓','Vol. err. mm³ ↓','Vol. err. % ↓','Time s ↓','Pass % ↑','Input tokens','Output tokens','CAD ops']);
       setHeaders('#agentic-results thead tr',['Model','Feedback','CD ↓','SIoU ↑','VIoU ↑','F-score ↑','Surf. err. mm² ↓','Surf. err. % ↓','Vol. err. mm³ ↓','Vol. err. % ↓','Time s ↓','Pass % ↑','Input tokens','Output tokens','CAD ops','Self-stop % ↑','Avg. iter. ↓']);
-      const enableModelRanking = (selector, rows) => {
+      const enableModelRanking = (selector, rows, defaultMetric) => {
         const table = document.querySelector(selector);
         const headers = [...table.querySelectorAll('th')];
         const tbody = table.querySelector('tbody');
@@ -840,7 +833,7 @@
             }
           });
         });
-        const defaultColumn = headers.findIndex(header => header.textContent.trim().startsWith('Vol. err. %'));
+        const defaultColumn = headers.findIndex(header => header.textContent.trim() === defaultMetric);
         if (defaultColumn >= 0) {
           activeColumn = defaultColumn;
           activeDirection = 'ascending';
@@ -848,8 +841,8 @@
           renderRanking(defaultColumn, activeDirection);
         }
       };
-      enableModelRanking('#zeroshot-results .quant-table', zeroRows);
-      enableModelRanking('#agentic-results .quant-table', agentRows);
+      enableModelRanking('#zeroshot-results .quant-table', zeroRows, 'CD ↓');
+      enableModelRanking('#agentic-results .quant-table', agentRows, 'Vol. err. % ↓');
       document.querySelectorAll('.quant-wrap').forEach(wrap => {
         const table = wrap.querySelector('.quant-table');
         const updateStickyOffset = () => {
@@ -907,9 +900,11 @@
         image.alt = `Input engineering drawing for test case ${cases[page]}`;
         image.src = `./drawings/case-${caseNumber}.png`;
         if (!window.omniModelViews) return;
-        const sources = [`./models/case-${caseNumber}-gt.glb`];
-        for (let result = 1; result <= 14; result++) sources.push(`./models/case-${caseNumber}-m${result}.glb`);
-        window.omniModelViews.forEach(view => view.loadModel(sources[Number(view.host.dataset.slot)]));
+        window.omniModelViews.forEach(view => {
+          const slot = Number(view.host.dataset.slot);
+          const modelName = slot === 0 ? 'gt' : `m${slot}`;
+          view.loadModel(`./models/case-${caseNumber}-${modelName}.glb`);
+        });
       };
       document.querySelector('#case-prev').addEventListener('click', () => { page = (page - 1 + cases.length) % cases.length; renderCase(); });
       document.querySelector('#case-next').addEventListener('click', () => { page = (page + 1) % cases.length; renderCase(); });
