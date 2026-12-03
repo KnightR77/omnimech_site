@@ -104,16 +104,37 @@
     const views = [];
     let isBrightTheme = document.body.classList.contains("bright");
     let modelBackground = isBrightTheme ? 0xffffff : 0x071723;
+    const medalFinishes = {
+      gold: { color: 0xd9a52b, emissive: 0x5d3a08 },
+      silver: { color: 0xbac5d1, emissive: 0x414952 },
+      bronze: { color: 0xa9613c, emissive: 0x4d230e }
+    };
+    const modelFinish = medal => {
+      const finish = medalFinishes[medal];
+      if (finish) return {
+        ...finish,
+        emissiveIntensity: isBrightTheme ? 0.04 : 0.15,
+        metalness: 0.93,
+        roughness: 0.23,
+        clearcoat: 0.28,
+        clearcoatRoughness: 0.14,
+        envMapIntensity: 1.9
+      };
+      return {
+        color: isBrightTheme ? 0x173f4b : 0x5593a1,
+        emissive: isBrightTheme ? 0x031419 : 0x123f49,
+        emissiveIntensity: isBrightTheme ? 0.12 : 0.46,
+        metalness: isBrightTheme ? 0.38 : 0.24,
+        roughness: isBrightTheme ? 0.38 : 0.32
+      };
+    };
     const updateModelTheme = bright => {
       isBrightTheme = bright;
       modelBackground = bright ? 0xffffff : 0x071723;
-      views.forEach(view => view.materials?.forEach(material => {
-        material.color.setHex(bright ? 0x173f4b : 0x5593a1);
-        material.emissive.setHex(bright ? 0x031419 : 0x123f49);
-        material.emissiveIntensity = bright ? 0.12 : 0.46;
-        material.metalness = bright ? 0.38 : 0.24;
-        material.roughness = bright ? 0.38 : 0.32;
-      }));
+      views.forEach(view => {
+        const finish = modelFinish(view.host.dataset.medal);
+        view.materials.forEach(material => material.setValues(finish));
+      });
     };
     window.addEventListener("omnimech-themechange", event => updateModelTheme(event.detail.bright));
 
@@ -160,14 +181,10 @@
         if (token !== view.loadToken) return;
         const model = gltf.scene;
         const material = new THREE.MeshPhysicalMaterial({
-          color: isBrightTheme ? 0x173f4b : 0x5593a1,
-          emissive: isBrightTheme ? 0x031419 : 0x123f49,
-          emissiveIntensity: isBrightTheme ? 0.12 : 0.46,
-          metalness: isBrightTheme ? 0.38 : 0.24,
-          roughness: isBrightTheme ? 0.38 : 0.32,
           clearcoat: 0.55,
           clearcoatRoughness: 0.2,
           envMapIntensity: 1.5,
+          ...modelFinish(host.dataset.medal),
           side: THREE.DoubleSide
         });
         model.traverse(node => {
@@ -872,6 +889,16 @@
         });
       });
       const cases = [1, 2, 3, 4, 5];
+      // CD in mm against each case's ground-truth STEP, using 10,000 surface samples
+      // per mesh, seed 7, orthogonal alignment, and the sum of both mean distances.
+      const caseChamferDistances = {
+        '01': { 15: 1.0883398729748945, 16: 1.0729681143802103 },
+        '02': { 15: 0.9149058191939725, 16: 0.9890895634036168, 17: 0.894555473530259 },
+        '03': { 15: 0.5902310966440849, 16: 0.7598558045378249, 17: 0.5881561563701014 },
+        '04': { 15: 1.2079134039227233, 16: 1.2584842814367818, 17: 1.366951765777202 },
+        '05': { 15: 1.458465257673403, 16: 1.707815997260892, 17: 1.3693753387446579 }
+      };
+      const medalOrder = ['gold', 'silver', 'bronze'];
       let page = 0;
       const drawing = document.querySelector('#case-drawing');
       const image = drawing.querySelector('img');
@@ -900,9 +927,14 @@
         image.alt = `Input engineering drawing for test case ${cases[page]}`;
         image.src = `./drawings/case-${caseNumber}.png`;
         if (!window.omniModelViews) return;
+        const rankedScores = Object.entries(caseChamferDistances[caseNumber]).sort((a, b) => a[1] - b[1]);
+        const medals = new Map(rankedScores.map(([slot], rank) => [Number(slot), medalOrder[rank]]));
         window.omniModelViews.forEach(view => {
           const slot = Number(view.host.dataset.slot);
           const modelName = slot === 0 ? 'gt' : `m${slot}`;
+          const medal = medals.get(slot);
+          if (medal) view.host.dataset.medal = medal;
+          else delete view.host.dataset.medal;
           view.loadModel(`./models/case-${caseNumber}-${modelName}.glb`);
         });
       };
